@@ -25,7 +25,7 @@ const messages = [
 ];
 
 // Returns the translated text as a string.
-// Throws if the translation fails; server.js turns that into a 502 response.
+// Throws if the translation fails; index.js turns that into a 502 response.
 export async function translate(text, language) {
   const response = await openai.responses.create({
     model: process.env.AI_MODEL,

@@ -1,7 +1,7 @@
 /* No .css ending here: this package doesn't expose its files under that name */
-@import '@fontsource/big-shoulders-display/800';
-@import '@fontsource/poppins/500.css';
-@import '@fontsource/poppins/600.css';
+@import "@fontsource/big-shoulders-display/800";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
 
 :root {
   --navy: #0d172e;
@@ -13,7 +13,7 @@
   --field-border: #5b6f8f;
   --page: #eceaea;
 
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: "Poppins", system-ui, sans-serif;
   font-weight: 500;
   color: #2b2b2b;
   background: var(--page);
@@ -60,7 +60,7 @@ p {
   gap: 14px;
   height: 204px;
   padding: 0 16px;
-  background: var(--navy) url('./assets/worldmap.png') 38% center / cover;
+  background: var(--navy) url("./assets/worldmap.png") 38% center / cover;
 }
 
 .header-logo {
@@ -68,7 +68,7 @@ p {
 }
 
 .header h1 {
-  font-family: 'Big Shoulders Display', sans-serif;
+  font-family: "Big Shoulders Display", sans-serif;
   font-size: 50px;
   font-weight: 800;
   line-height: 1;

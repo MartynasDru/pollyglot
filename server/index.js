@@ -1,6 +1,8 @@
 import express from "express";
 import { translate } from "./translate.js";
 
+const LANGUAGES = ["french", "spanish", "japanese"];
+
 const app = express();
 
 app.use(express.json());
@@ -17,13 +19,12 @@ app.post("/api/translate", async (req, res) => {
   }
 
   if (
-    !language ||
     typeof language !== "string" ||
-    !["spanish", "french", "japanese"].includes(language.toLowerCase())
+    !LANGUAGES.includes(language.toLowerCase())
   ) {
     res.status(400).json({
       code: "INVALID_LANGUAGE",
-      error: "Language must be one of: french, spanish, japanese",
+      error: `Language must be one of: ${LANGUAGES.join(", ")}`,
     });
     return;
   }

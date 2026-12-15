@@ -1,6 +1,6 @@
 # PollyGlot
 AI translation app.
-React + TypeScript (Vite) front end, Express server in server.js.
+React + TypeScript (Vite) front end, Express server in server/.
 
 ## Conventions
 - Tasks are GitHub issues. ID format: POLLY-N (N = issue number).
