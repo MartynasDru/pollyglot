@@ -131,6 +131,60 @@ p {
   background: var(--green);
 }
 
+/* Three bouncing dots while waiting for a translation */
+.typing {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: fit-content;
+  /* As tall as a one-line message, so the chat doesn't jump */
+  height: calc(1.4em + 24px);
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-of-type(3) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-of-type(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* For people who ask their system for less motion: fade, don't bounce */
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot {
+    animation-name: typing-fade;
+  }
+}
+
+@keyframes typing-fade {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 .text-field {
   display: flex;
   align-items: center;
@@ -168,6 +222,11 @@ p {
   border-radius: 8px;
   background: none;
   cursor: pointer;
+}
+
+.text-field button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .text-field svg {

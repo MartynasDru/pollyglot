@@ -5,15 +5,16 @@ import LanguagePicker from "./LanguagePicker";
 
 type Props = {
   onTranslate: (text: string, language: Language) => void;
+  isLoading: boolean;
 };
 
-function TranslateForm({ onTranslate }: Props) {
+function TranslateForm({ onTranslate, isLoading }: Props) {
   const [text, setText] = useState("");
   const [language, setLanguage] = useState(LANGUAGES[0]);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!text.trim()) return;
+    if (isLoading || !text.trim()) return;
 
     onTranslate(text, language);
     setText("");
@@ -29,7 +30,8 @@ function TranslateForm({ onTranslate }: Props) {
           onChange={(event) => setText(event.target.value)}
           required
         />
-        <button type="submit" aria-label="Translate">
+        {/* aria-disabled, unlike disabled, keeps keyboard focus on the button */}
+        <button type="submit" aria-label="Translate" aria-disabled={isLoading}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 2.5 22 12 3 21.5 5.5 12ZM5.5 12H14" />
           </svg>
