@@ -38,9 +38,9 @@ export async function translate(text, language) {
     ],
   });
 
-  const translation = response.output_text;
+  const translation = response.output_text.trim();
 
-  if (!translation.trim()) {
+  if (!translation) {
     throw new Error("Model returned an empty translation");
   }
 
