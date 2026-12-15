@@ -1,13 +1,14 @@
 import express from "express";
+import { translate } from "./translate.js";
 
 const app = express();
 
 app.use(express.json());
 
-app.post("/api/translate", (req, res) => {
+app.post("/api/translate", async (req, res) => {
   const { text, language } = req.body || {};
 
-  if (!text) {
+  if (typeof text !== "string" || !text.trim()) {
     res.status(400).json({
       code: "TEXT_MISSING",
       error: "Please provide text to translate",
@@ -27,7 +28,17 @@ app.post("/api/translate", (req, res) => {
     return;
   }
 
-  res.json({ translation: "[fake] " + text });
+  try {
+    const translation = await translate(text, language);
+    res.json({ translation });
+  } catch (error) {
+    // Details stay in the server log; the browser only gets a generic message.
+    console.error("Translation failed:", error?.status, error?.message);
+    res.status(502).json({
+      code: "TRANSLATION_FAILED",
+      error: "Translation failed, please try again",
+    });
+  }
 });
 
 app.listen(3000, (error) => {
