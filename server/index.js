@@ -1,12 +1,33 @@
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import { translate } from "./translate.js";
 
 const LANGUAGES = ["french", "spanish", "japanese"];
 // Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
 const MAX_TEXT_LENGTH = 1000;
+const REQUESTS_PER_MINUTE = 10;
 
 const app = express();
 
+// A host puts its own servers (proxies) between visitors and this one, so every
+// request seems to come from them. This says how many there are, so Express can
+// find the visitor's real address. Locally there are none.
+app.set("trust proxy", Number(process.env.PROXY_COUNT) || 0);
+
+// Counts requests per visitor address. The counts are kept in memory, so they
+// start again when the server restarts.
+const translateLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: REQUESTS_PER_MINUTE,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    code: "TOO_MANY_REQUESTS",
+    error: "You're sending messages too fast. Please wait a minute.",
+  },
+});
+
+app.use("/api/translate", translateLimiter);
 app.use(express.json());
 
 app.post("/api/translate", async (req, res) => {
