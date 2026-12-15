@@ -12,3 +12,10 @@ export type Message = {
   text: string;
   lang?: string;
 };
+
+// Kept so the user can try again without retyping
+export type FailedRequest = {
+  text: string;
+  language: Language;
+  reason: string;
+};

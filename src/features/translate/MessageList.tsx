@@ -4,44 +4,81 @@ import type { Message } from "./types";
 type Props = {
   messages: Message[];
   isLoading: boolean;
+  error?: string;
+  onRetry: () => void;
+  onClear: () => void;
 };
 
-function MessageList({ messages, isLoading }: Props) {
+function MessageList({ messages, isLoading, error, onRetry, onClear }: Props) {
   const listRef = useRef<HTMLDivElement>(null);
 
   // Keep the newest message in view
   useEffect(() => {
     const list = listRef.current;
     list?.scrollTo({ top: list.scrollHeight });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, error]);
+
+  // Both buttons disappear when used, so move keyboard focus to the list
+  // instead of losing it
+  function handleRetry() {
+    listRef.current?.focus();
+    onRetry();
+  }
+
+  function handleClear() {
+    listRef.current?.focus();
+    onClear();
+  }
 
   return (
-    <div
-      className="messages"
-      ref={listRef}
-      role="log"
-      tabIndex={0}
-      aria-label="Translations"
-    >
-      {messages.map((message, index) => (
-        <p
-          key={index}
-          className={`message message-${message.from}`}
-          lang={message.lang}
+    <>
+      {messages.length > 1 && (
+        <button
+          className="clear-button"
+          type="button"
+          disabled={isLoading}
+          onClick={handleClear}
         >
-          {message.text}
-        </p>
-      ))}
-
-      {isLoading && (
-        <p className="message message-polly typing">
-          <span className="visually-hidden">Translating…</span>
-          <span className="typing-dot" />
-          <span className="typing-dot" />
-          <span className="typing-dot" />
-        </p>
+          Clear chat
+        </button>
       )}
-    </div>
+
+      <div
+        className="messages"
+        ref={listRef}
+        role="log"
+        tabIndex={0}
+        aria-label="Translations"
+      >
+        {messages.map((message, index) => (
+          <p
+            key={index}
+            className={`message message-${message.from}`}
+            lang={message.lang}
+          >
+            {message.text}
+          </p>
+        ))}
+
+        {isLoading && (
+          <p className="message message-polly typing">
+            <span className="visually-hidden">Translating…</span>
+            <span className="typing-dot" />
+            <span className="typing-dot" />
+            <span className="typing-dot" />
+          </p>
+        )}
+
+        {error && (
+          <div className="message message-error">
+            <p>{error}</p>
+            <button type="button" onClick={handleRetry}>
+              Try again
+            </button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
