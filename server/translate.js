@@ -25,10 +25,10 @@ const messages = [
   },
 ];
 
-// Returns the translated text as a string.
-// Throws if the translation fails; index.js turns that into a 502 response.
-export async function translate(text, language) {
-  const response = await openai.responses.create({
+// Yields the translation in pieces as the model writes it.
+// Throws if the translation fails; index.js turns that into an error response.
+export async function* streamTranslation(text, language) {
+  const stream = await openai.responses.create({
     model: process.env.AI_MODEL,
     input: [
       ...messages,
@@ -37,13 +37,18 @@ export async function translate(text, language) {
         content: `Target language: ${language}\n\n<text>\n${text}\n</text>`,
       },
     ],
+    stream: true,
   });
 
-  const translation = response.output_text.trim();
+  for await (const chunk of stream) {
+    if (chunk.type === "response.output_text.delta") {
+      yield chunk.delta;
+    }
 
-  if (!translation) {
-    throw new Error("Model returned an empty translation");
+    if (
+      ["response.failed", "response.incomplete", "error"].includes(chunk.type)
+    ) {
+      throw new Error("Translation stream failed");
+    }
   }
-
-  return translation;
 }

@@ -1,7 +1,16 @@
 // Runs every case in cases.js against the real model and prints a score.
 // Usage: npm run eval
-import { translate } from "../server/translate.js";
+import { streamTranslation } from "../server/translate.js";
 import { cases } from "./cases.js";
+
+// Joins the pieces into the text that a visitor ends up with
+async function translate(text, language) {
+  let translation = "";
+  for await (const piece of streamTranslation(text, language)) {
+    translation += piece;
+  }
+  return translation.trim();
+}
 
 let passed = 0;
 

@@ -3,20 +3,28 @@ import type { Message } from "./types";
 
 type Props = {
   messages: Message[];
+  partial: Message | null;
   isLoading: boolean;
   error?: string;
   onRetry: () => void;
   onClear: () => void;
 };
 
-function MessageList({ messages, isLoading, error, onRetry, onClear }: Props) {
+function MessageList({
+  messages,
+  partial,
+  isLoading,
+  error,
+  onRetry,
+  onClear,
+}: Props) {
   const listRef = useRef<HTMLDivElement>(null);
 
   // Keep the newest message in view
   useEffect(() => {
     const list = listRef.current;
     list?.scrollTo({ top: list.scrollHeight });
-  }, [messages, isLoading, error]);
+  }, [messages, partial, isLoading, error]);
 
   // Both buttons disappear when used, so move keyboard focus to the list
   // instead of losing it
@@ -60,7 +68,19 @@ function MessageList({ messages, isLoading, error, onRetry, onClear }: Props) {
           </p>
         ))}
 
-        {isLoading && (
+        {/* aria-live="off": screen readers read the finished message instead of
+            every piece */}
+        {partial && (
+          <p
+            className="message message-polly"
+            lang={partial.lang}
+            aria-live="off"
+          >
+            {partial.text}
+          </p>
+        )}
+
+        {isLoading && !partial && (
           <p className="message message-polly typing">
             <span className="visually-hidden">Translating…</span>
             <span className="typing-dot" />

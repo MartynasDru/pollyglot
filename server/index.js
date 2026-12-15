@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
-import { translate } from "./translate.js";
+import { streamTranslation } from "./translate.js";
 
 const LANGUAGES = ["french", "spanish", "japanese"];
 // Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
@@ -10,6 +10,11 @@ const REQUESTS_PER_MINUTE = 10;
 const PORT = Number(process.env.PORT) || 3000;
 // The folder that "npm run build" creates
 const BUILD_FOLDER = fileURLToPath(new URL("../dist", import.meta.url));
+
+const TRANSLATION_FAILED = {
+  code: "TRANSLATION_FAILED",
+  error: "Translation failed, please try again",
+};
 
 const app = express();
 
@@ -65,15 +70,41 @@ app.post("/api/translate", async (req, res) => {
     return;
   }
 
+  // Sends one JSON object per line: { piece } for each part of the translation,
+  // then { done: true }, or { error } if it fails partway.
+  const sendLine = (data) => res.write(JSON.stringify(data) + "\n");
+
   try {
-    const translation = await translate(text, language);
-    res.json({ translation });
+    for await (const piece of streamTranslation(text, language)) {
+      // The visitor left, so stop paying for the rest
+      if (res.closed) return;
+
+      if (!res.headersSent) {
+        // Wait for real text, so an empty answer can still be a normal error
+        if (!piece.trim()) continue;
+        res.type("application/x-ndjson");
+        // Asks proxies to pass the pieces on as they are
+        res.set("Cache-Control", "no-cache, no-transform");
+      }
+
+      sendLine({ piece });
+    }
+
+    if (!res.headersSent)
+      throw new Error("Model returned an empty translation");
+
+    sendLine({ done: true });
+    res.end();
   } catch (error) {
     console.error("Translation failed:", error?.status, error?.message);
-    res.status(502).json({
-      code: "TRANSLATION_FAILED",
-      error: "Translation failed, please try again",
-    });
+
+    // Once the first piece is sent, it's too late to change the status to 502
+    if (res.headersSent) {
+      sendLine(TRANSLATION_FAILED);
+      res.end();
+    } else {
+      res.status(502).json(TRANSLATION_FAILED);
+    }
   }
 });
 
