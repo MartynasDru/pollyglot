@@ -47,3 +47,29 @@ export async function translate(text, language) {
 
   return translation;
 }
+
+export async function* streamTranslation(text, language) {
+  const stream = await openai.responses.create({
+    model: process.env.AI_MODEL,
+    input: [
+      ...messages,
+      {
+        role: "user",
+        content: `Target language: ${language}\n\n<text>\n${text}\n</text>`,
+      },
+    ],
+    stream: true,
+  });
+
+  for await (const chunk of stream) {
+    if (chunk.type === "response.output_text.delta") {
+      yield chunk.delta;
+    }
+
+    if (
+      ["response.failed", "response.incomplete", "error"].includes(chunk.type)
+    ) {
+      throw new Error("Translation stream failed");
+    }
+  }
+}
