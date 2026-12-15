@@ -2,6 +2,8 @@ import express from "express";
 import { translate } from "./translate.js";
 
 const LANGUAGES = ["french", "spanish", "japanese"];
+// Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
+const MAX_TEXT_LENGTH = 1000;
 
 const app = express();
 
@@ -14,6 +16,14 @@ app.post("/api/translate", async (req, res) => {
     res.status(400).json({
       code: "TEXT_MISSING",
       error: "Please provide text to translate",
+    });
+    return;
+  }
+
+  if (text.length > MAX_TEXT_LENGTH) {
+    res.status(400).json({
+      code: "TEXT_TOO_LONG",
+      error: `Text can be at most ${MAX_TEXT_LENGTH} characters`,
     });
     return;
   }

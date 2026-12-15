@@ -9,6 +9,9 @@ export const LANGUAGES: Language[] = [
   { value: "japanese", code: "ja", label: "Japanese", flag: japaneseFlag },
 ];
 
+// Keep in sync with MAX_TEXT_LENGTH in server/index.js
+export const MAX_TEXT_LENGTH = 1000;
+
 export const GREETING: Message = {
   from: "polly",
   text: "Select the language you want me to translate into, type your text and hit send!",
