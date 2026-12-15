@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { translate } from "./translate.js";
@@ -6,6 +7,9 @@ const LANGUAGES = ["french", "spanish", "japanese"];
 // Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
 const MAX_TEXT_LENGTH = 1000;
 const REQUESTS_PER_MINUTE = 10;
+const PORT = Number(process.env.PORT) || 3000;
+// The folder that "npm run build" creates
+const BUILD_FOLDER = fileURLToPath(new URL("../dist", import.meta.url));
 
 const app = express();
 
@@ -27,6 +31,7 @@ const translateLimiter = rateLimit({
   },
 });
 
+app.use(express.static(BUILD_FOLDER));
 app.use("/api/translate", translateLimiter);
 app.use(express.json());
 
@@ -72,7 +77,7 @@ app.post("/api/translate", async (req, res) => {
   }
 });
 
-app.listen(3000, (error) => {
+app.listen(PORT, (error) => {
   if (error) throw error;
-  console.log("Server listening on http://localhost:3000");
+  console.log(`Server listening on port ${PORT}`);
 });
