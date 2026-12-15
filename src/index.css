@@ -12,6 +12,8 @@
   --field: #f5f5f5;
   --field-border: #5b6f8f;
   --page: #eceaea;
+  --error: #9b1c1c;
+  --error-bg: #fdecec;
 
   font-family: "Poppins", system-ui, sans-serif;
   font-weight: 500;
@@ -81,6 +83,7 @@ p {
 }
 
 .chat {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -129,6 +132,50 @@ p {
 .message-user {
   border-top-left-radius: 0;
   background: var(--green);
+}
+
+.message-error {
+  border: 2px solid var(--error);
+  border-top-right-radius: 0;
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.message-error button {
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  color: #fff;
+  background: var(--error);
+  cursor: pointer;
+}
+
+/* Sits in the panel's top padding, so showing it doesn't move the messages */
+.clear-button {
+  position: absolute;
+  top: 4px;
+  right: 14px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--blue);
+  background: none;
+  cursor: pointer;
+}
+
+.clear-button:hover {
+  text-decoration: underline;
+}
+
+.clear-button:disabled {
+  opacity: 0.4;
+  text-decoration: none;
+  cursor: default;
 }
 
 /* Three bouncing dots while waiting for a translation */
@@ -271,6 +318,8 @@ p {
 }
 
 .text-field button:focus-visible,
+.message-error button:focus-visible,
+.clear-button:focus-visible,
 .messages:focus-visible,
 .languages input:focus-visible + img {
   outline: 2px solid var(--border);
@@ -309,7 +358,6 @@ p {
 
   .chat {
     margin-block: 12px;
-    padding-top: 16px;
   }
 
   .messages {
