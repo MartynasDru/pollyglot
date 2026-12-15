@@ -1,6 +1,6 @@
-import frenchFlag from "./assets/fr-flag.png";
-import japaneseFlag from "./assets/jpn-flag.png";
-import spanishFlag from "./assets/sp-flag.png";
+import frenchFlag from "../../assets/fr-flag.png";
+import japaneseFlag from "../../assets/jpn-flag.png";
+import spanishFlag from "../../assets/sp-flag.png";
 import type { Language, Message } from "./types";
 
 export const LANGUAGES: Language[] = [

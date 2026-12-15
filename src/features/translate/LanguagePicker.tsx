@@ -1,5 +1,5 @@
-import { LANGUAGES } from "../constants";
-import type { Language } from "../types";
+import { LANGUAGES } from "./constants";
+import type { Language } from "./types";
 
 type Props = {
   selected: Language;

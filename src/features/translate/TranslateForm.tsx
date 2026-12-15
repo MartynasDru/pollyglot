@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
-import { LANGUAGES } from "../constants";
-import type { Language } from "../types";
+import { LANGUAGES } from "./constants";
+import type { Language } from "./types";
 import LanguagePicker from "./LanguagePicker";
 
 type Props = {
