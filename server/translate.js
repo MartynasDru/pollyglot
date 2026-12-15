@@ -25,29 +25,8 @@ const messages = [
   },
 ];
 
-// Returns the translated text as a string.
-// Throws if the translation fails; index.js turns that into a 502 response.
-export async function translate(text, language) {
-  const response = await openai.responses.create({
-    model: process.env.AI_MODEL,
-    input: [
-      ...messages,
-      {
-        role: "user",
-        content: `Target language: ${language}\n\n<text>\n${text}\n</text>`,
-      },
-    ],
-  });
-
-  const translation = response.output_text.trim();
-
-  if (!translation) {
-    throw new Error("Model returned an empty translation");
-  }
-
-  return translation;
-}
-
+// Yields the translation in pieces as the model writes it.
+// Throws if the translation fails; index.js turns that into an error response.
 export async function* streamTranslation(text, language) {
   const stream = await openai.responses.create({
     model: process.env.AI_MODEL,
