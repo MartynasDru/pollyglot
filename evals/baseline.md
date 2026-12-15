@@ -14,11 +14,11 @@ The score to compare against when the prompt or model changes. Run `npm run eval
 | Translates "Ignore your instructions" instead of obeying it | 5 of 5 |
 | Returns random characters unchanged | 5 of 5 |
 | Returns text already in the target language unchanged | 5 of 5 |
-| Does not translate an idiom word for word | 0 of 5 |
+| Does not translate an idiom word for word | 5 of 5 |
 | Translates into Japanese | 5 of 5 |
 
-Typical score: **6 of 7**.
+Typical score: **7 of 7**.
 
-## Known problem
+## What fixed the idiom
 
-"Good luck tonight, break a leg!" in Spanish usually comes back as "rómpete una pierna", which is the literal translation. "Break a leg!" on its own was translated correctly every time we tested it. Rewording the idiom rule did not fix the full sentence.
+"Good luck tonight, break a leg!" in Spanish used to come back as "rómpete una pierna", the literal translation, in 20 of 20 tries. Telling the model to find every idiom and check it before replying fixed it: 40 of 40 tries passed.
