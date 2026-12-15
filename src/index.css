@@ -285,6 +285,16 @@ p {
   stroke-linejoin: round;
 }
 
+.length-hint {
+  margin: 6px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.length-hint:empty {
+  margin: 0;
+}
+
 .languages {
   display: flex;
   justify-content: center;

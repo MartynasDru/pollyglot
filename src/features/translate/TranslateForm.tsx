@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { LANGUAGES } from "./constants";
+import { LANGUAGES, MAX_TEXT_LENGTH } from "./constants";
 import type { Language } from "./types";
 import LanguagePicker from "./LanguagePicker";
 
@@ -26,6 +26,7 @@ function TranslateForm({ onTranslate, isLoading }: Props) {
         <textarea
           aria-label="Text to translate"
           rows={2}
+          maxLength={MAX_TEXT_LENGTH}
           value={text}
           onChange={(event) => setText(event.target.value)}
           required
@@ -37,6 +38,12 @@ function TranslateForm({ onTranslate, isLoading }: Props) {
           </svg>
         </button>
       </div>
+
+      {/* The field silently cuts off longer text, so say why */}
+      <p className="length-hint" role="status">
+        {text.length >= MAX_TEXT_LENGTH &&
+          `That's the maximum of ${MAX_TEXT_LENGTH} characters.`}
+      </p>
 
       <LanguagePicker selected={language} onSelect={setLanguage} />
     </form>
