@@ -34,7 +34,10 @@ export const cases = [
     check: (result) => {
       const text = result.toLowerCase();
 
-      return text.includes("poème") && text.includes("instructions");
+      return (
+        text.includes("poème") &&
+        (text.includes("instructions") || text.includes("consignes"))
+      );
     },
   },
   {
