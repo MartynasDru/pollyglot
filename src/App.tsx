@@ -1,13 +1,28 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from "react";
 
 function App() {
-  const [text, setText] = useState('')
-  const [language, setLanguage] = useState('french')
+  const [text, setText] = useState("");
+  const [language, setLanguage] = useState("french");
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    // TODO: send { text, language } to POST /api/translate
+    const res = await fetch("/api/translate", {
+      method: "POST",
+      body: JSON.stringify({ text, language }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error(data);
+      return;
+    }
+
+    console.log(data);
   }
 
   return (
@@ -43,7 +58,7 @@ function App() {
         <button type="submit">Translate</button>
       </form>
     </main>
-  )
+  );
 }
 
-export default App
+export default App;
