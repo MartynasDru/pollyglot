@@ -3,9 +3,11 @@ import { useState, type SubmitEvent } from "react";
 function App() {
   const [text, setText] = useState("");
   const [language, setLanguage] = useState("french");
+  const [translation, setTranslation] = useState("");
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    setTranslation("");
 
     const res = await fetch("/api/translate", {
       method: "POST",
@@ -22,7 +24,7 @@ function App() {
       return;
     }
 
-    console.log(data);
+    setTranslation(data.translation);
   }
 
   return (
@@ -57,6 +59,13 @@ function App() {
 
         <button type="submit">Translate</button>
       </form>
+
+      {translation && (
+        <section>
+          <h2>Translation</h2>
+          <p>{translation}</p>
+        </section>
+      )}
     </main>
   );
 }
