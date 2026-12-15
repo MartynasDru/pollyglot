@@ -32,7 +32,6 @@ app.post("/api/translate", async (req, res) => {
     const translation = await translate(text, language);
     res.json({ translation });
   } catch (error) {
-    // Details stay in the server log; the browser only gets a generic message.
     console.error("Translation failed:", error?.status, error?.message);
     res.status(502).json({
       code: "TRANSLATION_FAILED",
