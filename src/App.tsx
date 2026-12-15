@@ -1,17 +1,23 @@
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
+import Header from "./components/Header";
+import MessageList from "./components/MessageList";
+import TranslateForm from "./components/TranslateForm";
+import { GREETING } from "./constants";
+import type { Language, Message } from "./types";
 
 function App() {
-  const [text, setText] = useState("");
-  const [language, setLanguage] = useState("french");
-  const [translation, setTranslation] = useState("");
+  const [messages, setMessages] = useState<Message[]>([GREETING]);
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setTranslation("");
+  function addMessage(message: Message) {
+    setMessages((current) => [...current, message]);
+  }
+
+  async function handleTranslate(text: string, language: Language) {
+    addMessage({ from: "user", text });
 
     const res = await fetch("/api/translate", {
       method: "POST",
-      body: JSON.stringify({ text, language }),
+      body: JSON.stringify({ text, language: language.value }),
       headers: {
         "Content-Type": "application/json",
       },
@@ -24,49 +30,17 @@ function App() {
       return;
     }
 
-    setTranslation(data.translation);
+    addMessage({ from: "polly", text: data.translation, lang: language.code });
   }
 
   return (
-    <main>
-      <h1>PollyGlot</h1>
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="text">Text to translate</label>
-          <br />
-          <textarea
-            id="text"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="language">Language</label>
-          <br />
-          <select
-            id="language"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-          >
-            <option value="french">French</option>
-            <option value="spanish">Spanish</option>
-            <option value="japanese">Japanese</option>
-          </select>
-        </div>
-
-        <button type="submit">Translate</button>
-      </form>
-
-      {translation && (
-        <section>
-          <h2>Translation</h2>
-          <p>{translation}</p>
-        </section>
-      )}
-    </main>
+    <div className="app">
+      <Header />
+      <main className="chat">
+        <MessageList messages={messages} />
+        <TranslateForm onTranslate={handleTranslate} />
+      </main>
+    </div>
   );
 }
 
