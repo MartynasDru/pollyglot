@@ -4,7 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { handleApiError } from "./errors.js";
 import { streamTranslation } from "./translate.js";
-import { findProblem } from "./validate.js";
+import { validateTranslationRequest } from "./validate.js";
 
 const REQUESTS_PER_MINUTE = 10;
 const PORT = Number(process.env.PORT) || 3000;
@@ -52,7 +52,7 @@ app.use("/api/translate", translateLimiter);
 app.use(express.json());
 
 app.post("/api/translate", async (req, res) => {
-  const problem = findProblem(req.body);
+  const problem = validateTranslationRequest(req.body);
 
   if (problem) {
     res.status(400).json(problem);

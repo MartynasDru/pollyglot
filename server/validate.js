@@ -4,7 +4,7 @@ const MAX_TEXT_LENGTH = 1000;
 
 // Returns what's wrong with the request body as { code, error }, or null if
 // it's fine.
-export function findProblem(body) {
+export function validateTranslationRequest(body) {
   // The body is undefined if the request wasn't sent as JSON
   const { text, language } = body || {};
 
