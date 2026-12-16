@@ -1,8 +1,11 @@
-# Copies a pull request's branch to "staging" on every push. Render then deploys
-# it to the staging site. If several pull requests are open, the last push wins.
+# When a pull request targets main, copies its branch to "staging" on every push.
+# Render then deploys it to the staging site. If several pull requests are open,
+# the last push wins.
 name: Deploy to staging
 
-on: pull_request
+on:
+  pull_request:
+    branches: [main]
 
 # If a newer push arrives, stop the older run so it can't overwrite it
 concurrency:
