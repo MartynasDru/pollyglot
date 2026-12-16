@@ -16,6 +16,5 @@ CREATE TABLE IF NOT EXISTS translations (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- Indexes let Postgres find a visitor's rows without reading the whole table
 CREATE INDEX IF NOT EXISTS sessions_visitor_id ON sessions (visitor_id);
 CREATE INDEX IF NOT EXISTS translations_session_id ON translations (session_id);

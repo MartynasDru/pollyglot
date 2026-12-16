@@ -50,7 +50,6 @@ export async function streamTranslation(
   throw new Error(UNKNOWN_ERROR);
 }
 
-// Returns this visitor's past sessions, newest first
 export async function getSessions(): Promise<Session[]> {
   const res = await fetch("/api/sessions");
   if (!res.ok) throw new Error(`Loading sessions failed: ${res.status}`);

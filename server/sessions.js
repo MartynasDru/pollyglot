@@ -2,9 +2,6 @@ import { db } from "./db.js";
 
 const MAX_SESSIONS = 20;
 
-// $1, $2... are filled in by Postgres as plain values, so a visitor's text can
-// never run as SQL.
-
 export async function saveTranslation({
   sessionId,
   visitorId,
@@ -12,7 +9,6 @@ export async function saveTranslation({
   translation,
   language,
 }) {
-  // Only the first translation of a chat creates its session
   await db.query(
     `INSERT INTO sessions (id, visitor_id) VALUES ($1, $2)
      ON CONFLICT (id) DO NOTHING`,
@@ -27,7 +23,6 @@ export async function saveTranslation({
   );
 }
 
-// Returns the visitor's newest sessions, each with its translations in order
 export async function getSessions(visitorId) {
   const { rows } = await db.query(
     `SELECT

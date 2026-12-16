@@ -3,7 +3,6 @@ const LANGUAGES = ["french", "spanish", "japanese"];
 const MAX_TEXT_LENGTH = 1000;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-// A UUID is a long random ID, such as the ones crypto.randomUUID() makes
 export function isUuid(value) {
   return typeof value === "string" && UUID.test(value);
 }

@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 
-// A pool keeps a few connections open and reuses them. It's null without
-// DATABASE_URL, and then the app works but doesn't save anything.
+// Null without DATABASE_URL: the app then works but saves nothing
 export const db = process.env.DATABASE_URL
   ? new pg.Pool({
       connectionString: process.env.DATABASE_URL,

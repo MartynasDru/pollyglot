@@ -13,7 +13,6 @@ export type Message = {
   lang?: string;
 };
 
-// One past chat, as the server returns it
 export type Session = {
   id: string;
   createdAt: string;

@@ -124,9 +124,7 @@ app.post("/api/translate", async (req, res) => {
   }
 });
 
-// The visitor's own past sessions, newest first
 app.get("/api/sessions", async (req, res) => {
-  // Private, so browsers and proxies shouldn't keep a copy
   res.set("Cache-Control", "no-store");
 
   const visitorId = getVisitorId(req);

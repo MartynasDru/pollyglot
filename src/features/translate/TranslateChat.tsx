@@ -11,12 +11,11 @@ function TranslateChat() {
   const [partial, setPartial] = useState<Message | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [failed, setFailed] = useState<FailedRequest | null>(null);
-  // Groups the translations of one chat in the database
   const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
 
   // Only logs past sessions for now. They will be shown on the page later.
   useEffect(() => {
-    // In development React runs effects twice, so ignore the first result
+    // React runs effects twice in development, so this avoids logging twice
     let ignore = false;
 
     getSessions()
