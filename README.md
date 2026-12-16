@@ -43,6 +43,16 @@ You need [Node.js](https://nodejs.org) (the version in `.node-version`) and an [
 
 4. Open http://localhost:5173.
 
+## Deployment
+
+1. Open a pull request. GitHub Actions copies its branch to `staging`, and Render deploys that to the staging site. This repeats on every push.
+2. Test the change on the staging site.
+3. Merge to `main`. Render deploys it to the live site.
+
+There is one staging site, so if several pull requests are open, it shows the one pushed last.
+
+The staging database is on Render's free plan. It expires 30 days after it's created, and Render deletes its data 14 days later.
+
 ## Evals
 
 Evals are repeatable tests for an AI model's answers. They show whether a change to the prompt or model makes translations better or worse.

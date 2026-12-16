@@ -1,0 +1,30 @@
+# When a pull request targets main, copies its branch to "staging" on every push.
+# Render then deploys it to the staging site. If several pull requests are open,
+# the last push wins.
+name: Deploy to staging
+
+on:
+  pull_request:
+    branches: [main]
+
+# If a newer push arrives, stop the older run so it can't overwrite it
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  staging:
+    # Only for branches in this repo, never for copies (forks) made by strangers
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The branch itself, not GitHub's test merge with main
+          ref: ${{ github.event.pull_request.head.sha }}
+          # Full history, which the push needs
+          fetch-depth: 0
+      - run: git push --force origin HEAD:refs/heads/staging
