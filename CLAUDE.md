@@ -10,8 +10,8 @@ React + TypeScript (Vite) front end, Express server in server/.
   "type: short lowercase description [POLLY-N]"
 - One branch + PR per issue. PR description has "Closes #N".
   Squash merge.
-- Pushing to an open PR copies its branch to `staging`, which deploys the
-  staging site. Test there before merging. Never merge or work on `staging`.
+- Render gives each PR to `main` its own test site, updated on every push.
+  Test there before merging.
 - Never commit to main directly, except small docs/config changes
   with no issue. Never commit unless asked.
 - Never commit secrets. The API key lives only in .env (gitignored).

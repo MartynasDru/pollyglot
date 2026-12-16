@@ -48,13 +48,13 @@ You need [Node.js](https://nodejs.org) (the version in `.node-version`) and an [
 
 ## Deployment
 
-1. Open a pull request. GitHub Actions copies its branch to `staging`, and Render deploys that to the staging site. This repeats on every push.
-2. Test the change on the staging site.
-3. Merge to `main`. Render deploys it to the live site.
+1. Open a pull request to `main`. Render creates a temporary test site for it and updates it on every push.
+2. Test the change there. The link is **View deployment** on the pull request.
+3. Merge. Render deploys `main` to the live site and deletes the test site.
 
-There is one staging site, so if several pull requests are open, it shows the one pushed last.
+Test sites copy their settings from the `pollyglot-staging` service on Render, and they all share one test database.
 
-The staging database is on Render's free plan. It expires 30 days after it's created, and Render deletes its data 14 days later.
+That database is on Render's free plan. It expires 30 days after it's created, and Render deletes its data 14 days later.
 
 ## Evals
 
