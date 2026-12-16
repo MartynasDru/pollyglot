@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
 import { streamTranslation } from "./translate.js";
 
 const LANGUAGES = ["french", "spanish", "japanese"];
@@ -36,6 +37,17 @@ const translateLimiter = rateLimit({
   },
 });
 
+// Adds security headers to every response. Must come before express.static,
+// or the page itself would be sent without them.
+app.use(helmet());
+
+// Vite puts a hash of the content in these file names, so a changed file gets a
+// new name and browsers can keep the old one without rechecking it. index.html
+// isn't in this folder, so it's still rechecked and points to the newest files.
+app.use(
+  "/assets",
+  express.static(`${BUILD_FOLDER}/assets`, { maxAge: "1y", immutable: true }),
+);
 app.use(express.static(BUILD_FOLDER));
 app.use("/api/translate", translateLimiter);
 app.use(express.json());
