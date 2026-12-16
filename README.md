@@ -18,6 +18,7 @@ A chat-style app that translates your text into French, Spanish or Japanese with
 
 - **Front end:** React, TypeScript, Vite
 - **Server:** Node.js, Express
+- **Database:** PostgreSQL (staging only for now)
 - **AI:** OpenAI API
 - **Hosting:** Render
 
@@ -34,6 +35,8 @@ You need [Node.js](https://nodejs.org) (the version in `.node-version`) and an [
    ```
 
 2. Copy `.env.example` to a new file called `.env`, and add your key after `AI_KEY=`. Git ignores `.env`, so your key stays on your computer.
+
+   `DATABASE_URL` is optional. With a Postgres database, the app saves translations and logs your past sessions to the browser console. Without one, it still translates.
 
 3. Start the app:
 

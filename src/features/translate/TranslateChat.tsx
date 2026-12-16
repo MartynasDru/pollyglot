@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { streamTranslation } from "./api";
+import { useEffect, useState } from "react";
+import { getSessions, streamTranslation } from "./api";
 import { GREETING } from "./constants";
 import MessageList from "./MessageList";
 import TranslateForm from "./TranslateForm";
@@ -11,6 +11,25 @@ function TranslateChat() {
   const [partial, setPartial] = useState<Message | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [failed, setFailed] = useState<FailedRequest | null>(null);
+  const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
+
+  // Only logs past sessions for now. They will be shown on the page later.
+  useEffect(() => {
+    // React runs effects twice in development, so this avoids logging twice
+    let ignore = false;
+
+    getSessions()
+      .then((sessions) => {
+        if (!ignore) console.log("Past sessions:", sessions);
+      })
+      .catch((error) => {
+        if (!ignore) console.error(error);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   function addMessage(message: Message) {
     setMessages((current) => [...current, message]);
@@ -27,8 +46,11 @@ function TranslateChat() {
         lang: language.code,
       });
 
-      const translation = await streamTranslation(text, language, (soFar) =>
-        setPartial(toMessage(soFar)),
+      const translation = await streamTranslation(
+        text,
+        language,
+        sessionId,
+        (soFar) => setPartial(toMessage(soFar)),
       );
       addMessage(toMessage(translation));
     } catch (error) {
@@ -53,6 +75,7 @@ function TranslateChat() {
   function handleClear() {
     setMessages([GREETING]);
     setFailed(null);
+    setSessionId(crypto.randomUUID());
   }
 
   return (

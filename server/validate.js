@@ -1,12 +1,17 @@
 const LANGUAGES = ["french", "spanish", "japanese"];
 // Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
 const MAX_TEXT_LENGTH = 1000;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function isUuid(value) {
+  return typeof value === "string" && UUID.test(value);
+}
 
 // Returns what's wrong with the request body as { code, error }, or null if
 // it's fine.
 export function validateTranslationRequest(body) {
   // The body is undefined if the request wasn't sent as JSON
-  const { text, language } = body || {};
+  const { text, language, sessionId } = body || {};
 
   if (typeof text !== "string" || !text.trim()) {
     return {
@@ -29,6 +34,14 @@ export function validateTranslationRequest(body) {
     return {
       code: "INVALID_LANGUAGE",
       error: `Language must be one of: ${LANGUAGES.join(", ")}`,
+    };
+  }
+
+  // Pages opened before sessions were added don't send one
+  if (sessionId !== undefined && !isUuid(sessionId)) {
+    return {
+      code: "INVALID_SESSION",
+      error: "The session ID isn't valid",
     };
   }
 

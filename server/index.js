@@ -1,10 +1,14 @@
 import { fileURLToPath } from "node:url";
+import cookieParser from "cookie-parser";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import { createTables, db, logDatabaseError } from "./db.js";
 import { handleApiError } from "./errors.js";
+import { getSessions, saveTranslation } from "./sessions.js";
 import { streamTranslation } from "./translate.js";
 import { validateTranslationRequest } from "./validate.js";
+import { getOrCreateVisitorId, getVisitorId } from "./visitor.js";
 
 const REQUESTS_PER_MINUTE = 10;
 const PORT = Number(process.env.PORT) || 3000;
@@ -50,6 +54,7 @@ app.use(
 app.use(express.static(BUILD_FOLDER));
 app.use("/api/translate", translateLimiter);
 app.use(express.json());
+app.use(cookieParser());
 
 app.post("/api/translate", async (req, res) => {
   const problem = validateTranslationRequest(req.body);
@@ -59,7 +64,10 @@ app.post("/api/translate", async (req, res) => {
     return;
   }
 
-  const { text, language } = req.body;
+  const { text, language, sessionId } = req.body;
+  const canSave = db && sessionId;
+  const visitorId = canSave ? getOrCreateVisitorId(req, res) : undefined;
+  let translation = "";
 
   // Sends one JSON object per line: { piece } for each part of the translation,
   // then { done: true }, or { error } if it fails partway.
@@ -79,6 +87,7 @@ app.post("/api/translate", async (req, res) => {
       }
 
       sendLine({ piece });
+      translation += piece;
     }
 
     if (!res.headersSent)
@@ -96,11 +105,36 @@ app.post("/api/translate", async (req, res) => {
     } else {
       res.status(502).json(TRANSLATION_FAILED);
     }
+    return;
   }
+
+  if (!canSave) return;
+
+  // The visitor already has the translation, so a failure here is only logged
+  try {
+    await saveTranslation({
+      sessionId,
+      visitorId,
+      text,
+      translation: translation.trim(),
+      language: language.toLowerCase(),
+    });
+  } catch (error) {
+    logDatabaseError("Saving a translation failed", error);
+  }
+});
+
+app.get("/api/sessions", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  const visitorId = getVisitorId(req);
+  res.json(db && visitorId ? await getSessions(visitorId) : []);
 });
 
 // Must come after the routes, because Express passes errors forward
 app.use("/api", handleApiError);
+
+await createTables();
 
 app.listen(PORT, (error) => {
   if (error) throw error;

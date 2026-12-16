@@ -1,4 +1,4 @@
-import type { Language } from "./types";
+import type { Language, Session } from "./types";
 
 const UNKNOWN_ERROR = "Something went wrong. Please try again.";
 const NETWORK_ERROR =
@@ -11,6 +11,7 @@ const CONNECTION_LOST = "The connection was lost. Please try again.";
 export async function streamTranslation(
   text: string,
   language: Language,
+  sessionId: string,
   onText: (textSoFar: string) => void,
 ): Promise<string> {
   let res: Response;
@@ -18,7 +19,7 @@ export async function streamTranslation(
   try {
     res = await fetch("/api/translate", {
       method: "POST",
-      body: JSON.stringify({ text, language: language.value }),
+      body: JSON.stringify({ text, language: language.value, sessionId }),
       headers: {
         "Content-Type": "application/json",
       },
@@ -47,6 +48,12 @@ export async function streamTranslation(
 
   // The stream ended without { done: true }, so part of the text is missing
   throw new Error(UNKNOWN_ERROR);
+}
+
+export async function getSessions(): Promise<Session[]> {
+  const res = await fetch("/api/sessions");
+  if (!res.ok) throw new Error(`Loading sessions failed: ${res.status}`);
+  return res.json();
 }
 
 // The network can split or join lines, so collect text until a line is complete
