@@ -9,7 +9,7 @@ export const LANGUAGES: Language[] = [
   { value: "japanese", code: "ja", label: "Japanese", flag: japaneseFlag },
 ];
 
-// Keep in sync with MAX_TEXT_LENGTH in server/index.js
+// Keep in sync with MAX_TEXT_LENGTH in server/validate.js
 export const MAX_TEXT_LENGTH = 1000;
 
 export const GREETING: Message = {

@@ -2,11 +2,10 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import { handleApiError } from "./errors.js";
 import { streamTranslation } from "./translate.js";
+import { validateTranslationRequest } from "./validate.js";
 
-const LANGUAGES = ["french", "spanish", "japanese"];
-// Keep in sync with MAX_TEXT_LENGTH in src/features/translate/constants.ts
-const MAX_TEXT_LENGTH = 1000;
 const REQUESTS_PER_MINUTE = 10;
 const PORT = Number(process.env.PORT) || 3000;
 // The folder that "npm run build" creates
@@ -53,34 +52,14 @@ app.use("/api/translate", translateLimiter);
 app.use(express.json());
 
 app.post("/api/translate", async (req, res) => {
-  const { text, language } = req.body || {};
+  const problem = validateTranslationRequest(req.body);
 
-  if (typeof text !== "string" || !text.trim()) {
-    res.status(400).json({
-      code: "TEXT_MISSING",
-      error: "Please provide text to translate",
-    });
+  if (problem) {
+    res.status(400).json(problem);
     return;
   }
 
-  if (text.length > MAX_TEXT_LENGTH) {
-    res.status(400).json({
-      code: "TEXT_TOO_LONG",
-      error: `Text can be at most ${MAX_TEXT_LENGTH} characters`,
-    });
-    return;
-  }
-
-  if (
-    typeof language !== "string" ||
-    !LANGUAGES.includes(language.toLowerCase())
-  ) {
-    res.status(400).json({
-      code: "INVALID_LANGUAGE",
-      error: `Language must be one of: ${LANGUAGES.join(", ")}`,
-    });
-    return;
-  }
+  const { text, language } = req.body;
 
   // Sends one JSON object per line: { piece } for each part of the translation,
   // then { done: true }, or { error } if it fails partway.
@@ -119,6 +98,9 @@ app.post("/api/translate", async (req, res) => {
     }
   }
 });
+
+// Must come after the routes, because Express passes errors forward
+app.use("/api", handleApiError);
 
 app.listen(PORT, (error) => {
   if (error) throw error;
