@@ -13,6 +13,13 @@ export type Message = {
   lang?: string;
 };
 
+// One past chat, as the server returns it
+export type Session = {
+  id: string;
+  createdAt: string;
+  translations: { text: string; translation: string; language: string }[];
+};
+
 // Kept so the user can try again without retyping
 export type FailedRequest = {
   text: string;
